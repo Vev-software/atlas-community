@@ -100,12 +100,12 @@ public interface IAiModuleConfigurationStore
 
 /// <summary>
 /// Extension point for third-party AI providers. Each implementation declares a stable provider id
-/// (e.g. "portic") and handles <c>AiAssistRequest</c> instances routed to it. The interface lives in
+/// (e.g. "gateway") and handles <c>AiAssistRequest</c> instances routed to it. The interface lives in
 /// the abstractions layer so extensions do not need to depend on the Community runtime.
 /// </summary>
 public interface IAiProviderExtension
 {
-    /// <summary>Stable, lowercase provider identifier used for configuration and routing (e.g. "portic").</summary>
+    /// <summary>Stable, lowercase provider identifier used for configuration and routing (e.g. "gateway").</summary>
     string ProviderId { get; }
 
     /// <summary>Whether this configured provider/model can consume the media type; text-only by default.</summary>

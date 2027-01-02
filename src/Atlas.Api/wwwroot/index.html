@@ -2592,7 +2592,7 @@
       status.className = "ai-empty";
       status.innerHTML =
         `<strong>Atlas AI setup</strong>` +
-        `<p class="placeholder">Choose a provider and enable Atlas AI. Extension providers (e.g. Portic) do not require an API key — built-in providers (OpenAI, Anthropic) use your own key.</p>`;
+        `<p class="placeholder">Choose a provider and enable Atlas AI. Extension providers (e.g. an AI gateway) do not require an API key — built-in providers (OpenAI, Anthropic) use your own key.</p>`;
       body.appendChild(status);
 
       if (aiModule && aiModule.allowance) {

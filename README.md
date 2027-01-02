@@ -105,8 +105,8 @@ Compatibility and versioning expectations for exported documents are in
   enterprise-architecture domain; the substrate owns the cross-cutting concerns.
 - **AI-native, never vendor-bound.** AI features go through a provider-neutral AI contract,
   so the capability is permanent and the provider behind it is disposable. Routing Atlas's
-  AI through VEV's [Portic](https://github.com/Vev-software/portic-community) gateway is an
-  optional integration, never a requirement.
+  AI through an OpenAI-compatible gateway, such as
+  [agentgateway](https://github.com/agentgateway/agentgateway), is optional and never a requirement.
 - **API and SDK first.** The UI orchestrates the API; it is never the only way in.
 
 ## Repository architecture
@@ -130,9 +130,6 @@ than re-implement the schema.
 references `Vev.Atlas.Contracts` from NuGet, so its API, export/import seam and tests all speak the
 published Atlas contract from nuget.org like any other public package.
 
-The same split exists around Portic: the runtime lives in
-[`portic-community`](https://github.com/Vev-software/portic-community), while the reusable SDK/SPI
-boundary belongs in [`portic-sdk`](https://github.com/Vev-software/portic-sdk). Across both products,
 [`fabric`](https://github.com/Vev-software/fabric) stays underneath as the shared substrate contract
 layer for identity, tenancy, entitlements, audit and other cross-cutting concerns.
 

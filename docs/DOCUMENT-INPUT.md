@@ -41,7 +41,7 @@ registered `IAiProviderExtension` must declare support for each media type throu
 text-only extensions. Only return true when the configured model and transport
 actually handle that format and reject malformed content appropriately.
 
-Current built-in text transports and the text-only Portic adapter cannot consume
+Current built-in text transports and the text-only AI gateway adapter cannot consume
 documents or images. They return `ai_not_configured` / manual mode for attachment
 requests, as does an absent provider. They never silently omit an attachment and
 generate a misleading text-only result. A document-capable extension is required

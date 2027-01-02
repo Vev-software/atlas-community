@@ -1,11 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <RootNamespace>Vev.Atlas.Fabric.Portic</RootNamespace>
-    <AssemblyName>Atlas.Fabric.Portic</AssemblyName>
+    <RootNamespace>Vev.Atlas.Fabric.AiGateway</RootNamespace>
+    <AssemblyName>Atlas.Fabric.AiGateway</AssemblyName>
     <Description>
-      Opt-in Portic AI provider extension for Atlas Community. Implements IAiProviderExtension
-      to route AI-assist requests through a Portic gateway. Zero impact on core when not registered.
+      Opt-in AI gateway provider extension for Atlas Community. Implements IAiProviderExtension
+      to route AI-assist requests through an OpenAI-compatible gateway. Zero impact on core when
+      not registered.
     </Description>
   </PropertyGroup>
 

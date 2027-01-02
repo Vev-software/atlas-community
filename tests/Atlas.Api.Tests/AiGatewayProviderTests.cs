@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Vev.Atlas.Fabric;
-using Vev.Atlas.Fabric.Portic;
+using Vev.Atlas.Fabric.AiGateway;
 using Vev.Fabric.Contracts.Entitlements;
 using Vev.Atlas.Persistence;
 using Xunit;
@@ -16,19 +16,19 @@ using Xunit;
 namespace Vev.Atlas.Api.Tests;
 
 /// <summary>
-/// Integration tests proving the Portic provider extension runs alongside built-in BYOK providers
+/// Integration tests proving the AiGateway provider extension runs alongside built-in BYOK providers
 /// (openai/anthropic) without interfering with them.
 /// </summary>
-public sealed class PorticProviderTests
+public sealed class AiGatewayProviderTests
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     [Fact]
-    public async Task Portic_provider_is_accepted_when_registered()
+    public async Task AiGateway_provider_is_accepted_when_registered()
     {
-        using var factory = new PorticTestFactory();
+        using var factory = new GatewayTestFactory();
         var client = factory.CreateClient();
-        client.DefaultRequestHeaders.Add("X-Tenant-Id", "t-portic");
+        client.DefaultRequestHeaders.Add("X-Tenant-Id", "t-gateway");
         client.DefaultRequestHeaders.Add("X-Principal-Id", "arch");
         client.DefaultRequestHeaders.Add("X-Principal-Roles", "AtlasArchitect");
 
@@ -36,22 +36,22 @@ public sealed class PorticProviderTests
         {
             enabled = true,
             consentAccepted = true,
-            provider = "portic",
-            apiKey = "sk-portic-test"
+            provider = "gateway",
+            apiKey = "sk-gateway-test"
         }, Json);
 
         Assert.Equal(HttpStatusCode.OK, save.StatusCode);
         var body = await save.Content.ReadFromJsonAsync<JsonElement>(Json);
-        Assert.Equal("portic", body.GetProperty("provider").GetString());
+        Assert.Equal("gateway", body.GetProperty("provider").GetString());
         Assert.True(body.GetProperty("ready").GetBoolean());
     }
 
     [Fact]
-    public async Task Openai_provider_still_works_when_Portic_is_registered()
+    public async Task Openai_provider_still_works_when_AiGateway_is_registered()
     {
-        using var factory = new PorticTestFactory();
+        using var factory = new GatewayTestFactory();
         var client = factory.CreateClient();
-        client.DefaultRequestHeaders.Add("X-Tenant-Id", "t-openai-with-portic");
+        client.DefaultRequestHeaders.Add("X-Tenant-Id", "t-openai-with-gateway");
         client.DefaultRequestHeaders.Add("X-Principal-Id", "arch");
         client.DefaultRequestHeaders.Add("X-Principal-Roles", "AtlasArchitect");
 
@@ -70,11 +70,11 @@ public sealed class PorticProviderTests
     }
 
     [Fact]
-    public async Task Anthropic_provider_still_works_when_Portic_is_registered()
+    public async Task Anthropic_provider_still_works_when_AiGateway_is_registered()
     {
-        using var factory = new PorticTestFactory();
+        using var factory = new GatewayTestFactory();
         var client = factory.CreateClient();
-        client.DefaultRequestHeaders.Add("X-Tenant-Id", "t-anthropic-with-portic");
+        client.DefaultRequestHeaders.Add("X-Tenant-Id", "t-anthropic-with-gateway");
         client.DefaultRequestHeaders.Add("X-Principal-Id", "arch");
         client.DefaultRequestHeaders.Add("X-Principal-Roles", "AtlasArchitect");
 
@@ -93,9 +93,9 @@ public sealed class PorticProviderTests
     }
 
     [Fact]
-    public async Task Unknown_provider_is_rejected_even_when_Portic_is_registered()
+    public async Task Unknown_provider_is_rejected_even_when_AiGateway_is_registered()
     {
-        using var factory = new PorticTestFactory();
+        using var factory = new GatewayTestFactory();
         var client = factory.CreateClient();
         client.DefaultRequestHeaders.Add("X-Tenant-Id", "t-unknown");
         client.DefaultRequestHeaders.Add("X-Principal-Id", "arch");
@@ -113,11 +113,11 @@ public sealed class PorticProviderTests
     }
 
     [Fact]
-    public async Task Portic_assist_request_routes_to_extension()
+    public async Task AiGateway_assist_request_routes_to_extension()
     {
-        using var factory = new PorticTestFactory();
+        using var factory = new GatewayTestFactory();
         var client = factory.CreateClient();
-        client.DefaultRequestHeaders.Add("X-Tenant-Id", "t-portic-chat");
+        client.DefaultRequestHeaders.Add("X-Tenant-Id", "t-gateway-chat");
         client.DefaultRequestHeaders.Add("X-Principal-Id", "arch");
         client.DefaultRequestHeaders.Add("X-Principal-Roles", "AtlasArchitect");
 
@@ -127,8 +127,8 @@ public sealed class PorticProviderTests
         {
             enabled = true,
             consentAccepted = true,
-            provider = "portic",
-            apiKey = "sk-portic-test"
+            provider = "gateway",
+            apiKey = "sk-gateway-test"
         }, Json);
 
         var response = await client.PostAsJsonAsync("/api/v1/ai/chat", new
@@ -139,15 +139,15 @@ public sealed class PorticProviderTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>(Json);
         Assert.Equal("ready", body.GetProperty("status").GetString());
-        Assert.Contains("portic", body.GetProperty("message").GetString()!, StringComparison.Ordinal);
+        Assert.Contains("gateway", body.GetProperty("message").GetString()!, StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task Portic_provider_works_without_api_key_when_registered()
+    public async Task AiGateway_provider_works_without_api_key_when_registered()
     {
-        using var factory = new PorticTestFactory();
+        using var factory = new GatewayTestFactory();
         var client = factory.CreateClient();
-        client.DefaultRequestHeaders.Add("X-Tenant-Id", "t-portic-no-key");
+        client.DefaultRequestHeaders.Add("X-Tenant-Id", "t-gateway-no-key");
         client.DefaultRequestHeaders.Add("X-Principal-Id", "arch");
         client.DefaultRequestHeaders.Add("X-Principal-Roles", "AtlasArchitect");
 
@@ -155,22 +155,22 @@ public sealed class PorticProviderTests
         {
             enabled = true,
             consentAccepted = true,
-            provider = "portic"
+            provider = "gateway"
         }, Json);
 
         Assert.Equal(HttpStatusCode.OK, save.StatusCode);
         var body = await save.Content.ReadFromJsonAsync<JsonElement>(Json);
-        Assert.Equal("portic", body.GetProperty("provider").GetString());
+        Assert.Equal("gateway", body.GetProperty("provider").GetString());
         Assert.True(body.GetProperty("ready").GetBoolean());
         Assert.False(body.GetProperty("apiKeyConfigured").GetBoolean());
     }
 
     [Fact]
-    public async Task Portic_chat_works_without_api_key_when_registered()
+    public async Task AiGateway_chat_works_without_api_key_when_registered()
     {
-        using var factory = new PorticTestFactory();
+        using var factory = new GatewayTestFactory();
         var client = factory.CreateClient();
-        client.DefaultRequestHeaders.Add("X-Tenant-Id", "t-portic-no-key-chat");
+        client.DefaultRequestHeaders.Add("X-Tenant-Id", "t-gateway-no-key-chat");
         client.DefaultRequestHeaders.Add("X-Principal-Id", "arch");
         client.DefaultRequestHeaders.Add("X-Principal-Roles", "AtlasArchitect");
 
@@ -180,7 +180,7 @@ public sealed class PorticProviderTests
         {
             enabled = true,
             consentAccepted = true,
-            provider = "portic"
+            provider = "gateway"
         }, Json);
 
         var response = await client.PostAsJsonAsync("/api/v1/ai/chat", new
@@ -191,13 +191,13 @@ public sealed class PorticProviderTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>(Json);
         Assert.Equal("ready", body.GetProperty("status").GetString());
-        Assert.Contains("portic", body.GetProperty("message").GetString()!, StringComparison.Ordinal);
+        Assert.Contains("gateway", body.GetProperty("message").GetString()!, StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task Providers_endpoint_returns_all_registered_providers()
     {
-        using var factory = new PorticTestFactory();
+        using var factory = new GatewayTestFactory();
         var client = factory.CreateClient();
         client.DefaultRequestHeaders.Add("X-Tenant-Id", "t-providers");
         client.DefaultRequestHeaders.Add("X-Principal-Id", "arch");
@@ -211,13 +211,13 @@ public sealed class PorticProviderTests
         var ids = body.Select(e => e.GetProperty("id").GetString()!).ToList();
         Assert.Contains("openai", ids);
         Assert.Contains("anthropic", ids);
-        Assert.Contains("portic", ids);
+        Assert.Contains("gateway", ids);
     }
 
     [Fact]
     public async Task Providers_endpoint_marks_extension_providers_as_no_key_required()
     {
-        using var factory = new PorticTestFactory();
+        using var factory = new GatewayTestFactory();
         var client = factory.CreateClient();
         client.DefaultRequestHeaders.Add("X-Tenant-Id", "t-providers-key");
         client.DefaultRequestHeaders.Add("X-Principal-Id", "arch");
@@ -228,14 +228,14 @@ public sealed class PorticProviderTests
         var body = await response.Content.ReadFromJsonAsync<JsonElement[]>(Json);
         Assert.NotNull(body);
 
-        var portic = body.First(e => e.GetProperty("id").GetString() == "portic");
-        Assert.False(portic.GetProperty("requiresApiKey").GetBoolean());
+        var gateway = body.First(e => e.GetProperty("id").GetString() == "gateway");
+        Assert.False(gateway.GetProperty("requiresApiKey").GetBoolean());
 
         var openai = body.First(e => e.GetProperty("id").GetString() == "openai");
         Assert.True(openai.GetProperty("requiresApiKey").GetBoolean());
     }
 
-    private sealed class PorticTestFactory : WebApplicationFactory<Program>
+    private sealed class GatewayTestFactory : WebApplicationFactory<Program>
     {
         private readonly SqliteConnection _connection = new("DataSource=:memory:");
 
@@ -243,15 +243,15 @@ public sealed class PorticProviderTests
         {
             _connection.Open();
             builder.UseEnvironment("Development");
-            builder.UseSetting("Atlas:Portic:BaseUrl", "https://portic.test.example/v1");
-            builder.UseSetting("Atlas:Portic:Model", "stub-echo");
+            builder.UseSetting("Atlas:AiGateway:BaseUrl", "https://gateway.test.example/v1");
+            builder.UseSetting("Atlas:AiGateway:Model", "test-model");
 
             builder.ConfigureServices((hostingContext, services) =>
             {
                 services.RemoveAll<DbContextOptions<AtlasDbContext>>();
                 services.AddDbContext<AtlasDbContext>(options => options.UseSqlite(_connection));
                 services.RemoveAll<IAiAssistService>();
-                services.AddScoped<IAiAssistService, TestPorticAssistService>();
+                services.AddScoped<IAiAssistService, TestGatewayAssistService>();
                 services.RemoveAll<IEntitlementService>();
                 services.RemoveAll<IEntitlementAllowanceProvider>();
                 services.AddSingleton<IEntitlementService, TestEntitlementService>();
@@ -269,7 +269,7 @@ public sealed class PorticProviderTests
         }
     }
 
-    private sealed class TestPorticAssistService(
+    private sealed class TestGatewayAssistService(
         IRequestContextAccessor context,
         IAiModuleConfigurationStore moduleStore,
         IEnumerable<IAiProviderExtension> providerExtensions) : IAiAssistService
@@ -291,7 +291,7 @@ public sealed class PorticProviderTests
             var provider = configuration.Provider!;
             if (_extensions.TryGetValue(provider, out var extension))
             {
-                return AiAssistResult.Available("This is a portic grounded answer about the selected landscape.", "ai:portic");
+                return AiAssistResult.Available("This is a gateway grounded answer about the selected landscape.", "ai:gateway");
             }
 
             return provider switch

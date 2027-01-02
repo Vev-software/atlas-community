@@ -7,7 +7,7 @@ using Vev.Atlas.Api.Sharing;
 using Vev.Atlas.Domain.Sharing.Push;
 using Vev.Atlas.Fabric;
 using Vev.Atlas.Fabric.Dev;
-using Vev.Atlas.Fabric.Portic;
+using Vev.Atlas.Fabric.AiGateway;
 using Vev.Fabric.Contracts.Entitlements;
 using Vev.Atlas.Persistence;
 
@@ -117,12 +117,12 @@ public static class AtlasCommunityRegistration
         services.AddSingleton<ILandscapeImporter, AtlasMarkdownLandscapeImporter>();
         services.AddSingleton<LandscapeFormatRegistry>();
 
-        // --- Portic AI provider extension (opt-in, issue #115) ---
-        // When configuration is available and Atlas:Portic:BaseUrl is set, register the Portic provider
-        // so it becomes available as a provider option without requiring a BYOK API key.
-        if (configuration != null && !string.IsNullOrWhiteSpace(configuration.GetSection("Atlas:Portic:BaseUrl").Value))
+        // --- AI gateway provider extension (opt-in) ---
+        // When Atlas:AiGateway:BaseUrl is set, register the gateway as a provider option that does
+        // not require the tenant to bring their own key.
+        if (configuration != null && !string.IsNullOrWhiteSpace(configuration.GetSection("Atlas:AiGateway:BaseUrl").Value))
         {
-            services.AddPorticAiProvider(configuration);
+            services.AddAiGatewayProvider(configuration);
         }
 
         return services;
