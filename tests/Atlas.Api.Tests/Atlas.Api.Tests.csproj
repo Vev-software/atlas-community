@@ -26,7 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Atlas.Api/Atlas.Api.csproj" />
-    <ProjectReference Include="../../src/Atlas.Fabric.Portic/Atlas.Fabric.Portic.csproj" />
+    <ProjectReference Include="../../src/Atlas.Fabric.AiGateway/Atlas.Fabric.AiGateway.csproj" />
   </ItemGroup>
 
 </Project>

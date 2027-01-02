@@ -1,6 +1,6 @@
 # ADR 0003 — Opt-in Portic AI provider extension module
 
-- Status: Accepted
+- Status: Superseded by [ADR 0006](./0006-ai-gateway-provider.md)
 - Date: 2026-08-18
 - Deciders: atlas-maintainers
 - Refines: [ADR 0001](./0001-community-edition-license-agpl.md), [ADR 0002](./0002-open-core-topology.md)

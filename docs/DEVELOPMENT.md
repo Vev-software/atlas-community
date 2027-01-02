@@ -709,36 +709,31 @@ Data Protection.
 ### Capability and metering
 
 Chat is metered under `atlas.ai.chat` and runs through the Fabric AI contract. Prompt and response
-content are not logged by default. When Portic is registered as a provider extension, chat routes
-through Portic automatically.
+content are not logged by default. When a tenant selects the AI gateway provider, chat routes
+through the gateway.
 
-## Portic AI provider extension
+## AI gateway provider
 
 Atlas Community supports third-party AI providers through the `IAiProviderExtension` interface. The
-bundled **Portic** adapter (`Atlas.Fabric.Portic`) demonstrates the pattern: it is **opt-in** and has
-zero impact on core when not registered.
+bundled **AI gateway** adapter (`Atlas.Fabric.AiGateway`) demonstrates the pattern: it is **opt-in**
+and has zero impact on core when not configured. It calls `/v1/chat/completions`, so it works with
+any OpenAI-compatible gateway, such as [agentgateway](https://github.com/agentgateway/agentgateway).
 
-### Enabling Portic
+### Enabling the gateway
 
-Register the provider in your composition root (e.g. `Program.cs`):
-
-```csharp
-using Vev.Atlas.Fabric.Portic;
-
-// Opt-in: without this call, Portic is invisible to the runtime
-builder.Services.AddPorticAiProvider(builder.Configuration);
-```
-
-Configure the gateway under `Atlas:Portic` (env vars use `Atlas__Portic__*`):
+Configure it under `Atlas:AiGateway` (env vars use `Atlas__AiGateway__*`). Setting `BaseUrl`
+registers the provider.
 
 | Key | Meaning |
 |---|---|
-| `BaseUrl` | Absolute base URL of the Portic gateway (e.g. `https://gateway.portic.example/v1`). |
-| `Model` | Model identifier for completions (e.g. `gpt-4.1-mini`). Defaults to `gpt-4.1-mini`. |
+| `BaseUrl` | Absolute base URL of the gateway, with or without `/v1`. |
+| `Model` | Model name as the gateway knows it. Required. |
+| `ApiKey` | Key the gateway issued to Atlas. Optional. |
 | `MaxTokens` | Maximum tokens for the response. Defaults to `1024`. |
 
-Once registered, a tenant can select `provider: "portic"` in the AI module setup. The built-in
-providers (`openai`, `anthropic`) continue to work unchanged alongside Portic.
+A tenant can then select `provider: "gateway"` in the AI module setup. The built-in providers
+(`openai`, `anthropic`) continue to work unchanged alongside it. Spend limits for the gateway itself
+are set in the gateway, for example as a budget on the key it issued to Atlas.
 
 ### Adding a custom provider
 
@@ -760,10 +755,9 @@ No core code changes are required. The provider id is validated automatically an
 
 ### Data egress
 
-When Portic is enabled, all AI-assist payloads (grounding facts, user questions, optional attachments)
-are sent to the configured `Atlas:Portic:BaseUrl`. The `BaseUrl` is always operator-supplied — Atlas
-never hard-codes a Portic endpoint. See [ADR 0003](./adr/0003-portic-community-module.md) for the
-threat model discussion.
+When the gateway is enabled, all AI-assist payloads (grounding facts, user questions, optional
+attachments) are sent to the configured `Atlas:AiGateway:BaseUrl`. The `BaseUrl` is always
+operator-supplied. See [ADR 0006](./adr/0006-ai-gateway-provider.md) for the threat model.
 
 ### Optional usage heatmap
 
